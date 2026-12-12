@@ -1,0 +1,20 @@
+name: Subir Vybra Music a la release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el APK actual desde MediaFire
+        run: |
+          PAGE="https://www.mediafire.com/file/76szzrgazkbbqzp/VybraMusic2.0.apk/file"
+          URL=$(curl -sL -A "Mozilla/5.0" "$PAGE" | grep -oE 'https://download[0-9]+\.mediafire\.com/[^"]+' | head -1)
+          curl -L --fail -o VYBRA-MUSIC.apk "$URL"
+          ls -l VYBRA-MUSIC.apk
+          sha256sum VYBRA-MUSIC.apk
+      - name: Subir como asset de la release descargas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload descargas VYBRA-MUSIC.apk --clobber --repo "$GITHUB_REPOSITORY"
