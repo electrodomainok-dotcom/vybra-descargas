@@ -1,0 +1,22 @@
+name: Subir Vybra Tube TV y Movil a la release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar los APK actuales desde MediaFire
+        run: |
+          for pair in "https://www.mediafire.com/file/pfnekgahhvoz6jq/VYBRA_TUBE_beta_32.93_universal.apk/file VYBRA-TUBE-TV.apk" "https://www.mediafire.com/file/tsj9k5cxktahbi9/VybraTubeMovil.apk/file VYBRA-TUBE-MOVIL.apk"; do
+            set -- $pair
+            URL=$(curl -sL -A "Mozilla/5.0" "$1" | grep -oE 'https://download[0-9]+\.mediafire\.com/[^"]+' | head -1)
+            curl -L --fail -o "$2" "$URL"
+            ls -l "$2"
+            sha256sum "$2"
+          done
+      - name: Subir como assets de la release descargas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload descargas VYBRA-TUBE-TV.apk VYBRA-TUBE-MOVIL.apk --clobber --repo "$GITHUB_REPOSITORY"
